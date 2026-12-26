@@ -1,5 +1,11 @@
 # NOVA//2027 — 28 秒赛博朋克跨年短片（2026 → 2027）
 
+## 在线预览
+
+[打开 NOVA//2027 在线预览](https://aaliang0094.github.io/NewYear2/)
+
+需要支持 WebGPU 的新版 Chrome 或 Edge。首次启用 GitHub Pages 后，部署通常需要等待 GitHub Actions 完成。
+
 原创 28 秒、16:9、固定种子 `2027` 的程序化赛博朋克跨年短片：WebGPU 解析求交城市、湿街反射与体积雾，Canvas2D 全息大字与 HUD，纯代码合成的原创配乐与音效。全部画面与声音均可由仓库脚本逐帧重放，不依赖外部图片、视频、模型或采样素材。
 
 - 成片（1080p30，H.264 + AAC）：`out/nova-2027-cyber-newyear-1080p30.mp4` （100.21 MB，840 帧，视频 29.7 Mbps，H.264 High@4.2，SHA-256 `2f6a32a1…`）
