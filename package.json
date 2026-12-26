@@ -1,0 +1,27 @@
+{
+  "name": "nova-2027-cyber-newyear",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "NOVA//2027 — original 28 s procedural WebGPU cyberpunk New Year film (2026 → 2027)",
+  "license": "MIT",
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "audio": "node scripts/audio.mjs",
+    "sample:5s": "node scripts/export.mjs --start 3 --end 8 --out out/sample-fpv-dive-5s-1080p30.mp4",
+    "export:1080p": "node scripts/export.mjs --width 1920 --height 1080 --out out/nova-2027-cyber-newyear-1080p30.mp4",
+    "export:4k": "node scripts/export.mjs --width 3840 --height 2160 --out out/nova-2027-cyber-newyear-2160p30.mp4",
+    "bench": "node scripts/bench.mjs",
+    "verify": "node scripts/verify.mjs",
+    "analyze": "node scripts/analyze.mjs",
+    "build": "echo 'Static ES modules + WGSL — no build step required. Run npm run dev or npm run export:1080p.'"
+  },
+  "dependencies": {
+    "@fontsource/jetbrains-mono": "^6.0.0",
+    "@fontsource/orbitron": "^6.0.0",
+    "@fontsource/rajdhani": "^6.0.0"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1"
+  }
+}
