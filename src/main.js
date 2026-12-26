@@ -151,7 +151,7 @@ async function runCanvasFallback(message) {
   requestAnimationFrame(render);
 }
 
-async function main() {
+async function runWebGPU() {
   if (!navigator.gpu) {
     await runCanvasFallback('当前浏览器没有启用 WebGPU，已切换到兼容预览。');
     return;
@@ -525,6 +525,22 @@ async function main() {
   window.__readyAt = performance.now();
   if (!EXPORT_MODE) requestAnimationFrame(previewLoop);
   else document.body.classList.add('ready');
+}
+
+async function main() {
+  if (!navigator.gpu) {
+    await runCanvasFallback('当前浏览器没有启用 WebGPU，已切换到兼容预览。');
+    return;
+  }
+  try {
+    await runWebGPU();
+  } catch (e) {
+    // WebGPU can be exposed but still fail adapter/device/context creation or
+    // shader compilation (common with blocked or software-only environments).
+    // Keep the preview usable by falling back to the 2D renderer.
+    console.warn('NOVA_WARN: WebGPU initialization failed; using Canvas fallback.', e);
+    await runCanvasFallback('WebGPU 初始化失败，已切换到兼容预览。');
+  }
 }
 
 main().catch((e) => {
