@@ -30,6 +30,8 @@
 
   #ui { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; display: flex; align-items: center; gap: 12px; padding: 0 18px; box-sizing: border-box; background: linear-gradient(180deg, rgba(8,12,24,0.92), rgba(3,5,12,0.98)); border-top: 1px solid rgba(100,220,255,0.18); z-index: 10; font-family: 'JetBrains Mono', 'Noto Sans CJK SC', monospace; font-size: 12px; }
   body.export #ui { display: none; }
+  .fallback-note { position: fixed; z-index: 12; right: 14px; top: 12px; padding: 8px 11px; color: #bcefff; background: rgba(3,8,18,.82); border: 1px solid rgba(80,210,255,.28); border-radius: 4px; font: 12px 'JetBrains Mono', monospace; }
+  body.fallback #stage { inset: 0 0 64px 0; }
   #ui button { background: rgba(80,200,255,0.10); border: 1px solid rgba(100,220,255,0.35); color: #c9f4ff; font-family: 'Orbitron', 'Noto Sans CJK SC', sans-serif; font-size: 11px; letter-spacing: 0.08em; padding: 8px 12px; border-radius: 3px; cursor: pointer; white-space: nowrap; }
   #ui button:hover { background: rgba(80,200,255,0.22); }
   #play { min-width: 92px; }

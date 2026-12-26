@@ -64,12 +64,106 @@ async function createModuleChecked(device, code, label) {
   return mod;
 }
 
+async function runCanvasFallback(message) {
+  document.body.classList.add('fallback');
+  const ctx = gpuCanvas.getContext('2d');
+  if (!ctx) throw new Error('此浏览器无法创建 Canvas 预览。');
+  const overlay = new Overlay(hudCanvas, SEED);
+  const play = document.getElementById('play');
+  const scrub = document.getElementById('scrub');
+  const readout = document.getElementById('readout');
+  const section = document.getElementById('section');
+  const score = document.getElementById('score');
+  let playing = false;
+  let t = 0;
+  let last = performance.now();
+  function render(now) {
+    if (playing) t = Math.min(DURATION, t + (now - last) / 1000);
+    last = now;
+    const st = stateAt(t);
+    ctx.fillStyle = '#02040c';
+    ctx.fillRect(0, 0, W, H);
+    const horizon = H * (0.37 + 0.025 * Math.sin(t * 0.8));
+    const pulse = 0.5 + 0.5 * Math.sin(t * Math.PI * 2);
+    const glow = ctx.createLinearGradient(0, horizon - 90, 0, horizon + H * 0.45);
+    glow.addColorStop(0, '#1d1040');
+    glow.addColorStop(0.42, '#080b24');
+    glow.addColorStop(1, '#02040c');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, horizon - 100, W, H - horizon + 100);
+    const seed = 2027;
+    for (let i = 0; i < 110; i++) {
+      const x = ((i * 7919 + seed * 13) % 10007) / 10007 * W;
+      const width = 24 + ((i * 31) % 76) * W / 1920;
+      const depth = ((i * 3571 + 19) % 1000) / 1000;
+      const height = (70 + depth * H * 0.46) * (0.75 + 0.25 * Math.sin(i * 12.7));
+      const y = horizon - height;
+      ctx.fillStyle = i % 5 === 0 ? '#11152b' : '#090e20';
+      ctx.fillRect(x, y, width, height);
+      ctx.strokeStyle = i % 4 === 0 ? 'rgba(255,55,180,.28)' : 'rgba(36,220,255,.23)';
+      ctx.lineWidth = Math.max(1, W / 1400);
+      ctx.strokeRect(x + .5, y + .5, width - 1, height - 1);
+      for (let wy = y + 12; wy < horizon - 6; wy += 19) {
+        for (let wx = x + 7; wx < x + width - 5; wx += 13) {
+          if (((Math.floor(wx) * 7 + Math.floor(wy) * 11 + i) % 9) < 3) {
+            ctx.fillStyle = ((i + Math.floor(wy)) % 4 === 0) ? 'rgba(255,70,190,.72)' : 'rgba(50,225,255,.68)';
+            ctx.fillRect(wx, wy, 3, 5);
+          }
+        }
+      }
+    }
+    ctx.strokeStyle = 'rgba(70,210,255,.30)';
+    ctx.lineWidth = 1;
+    for (let i = -12; i <= 12; i++) {
+      ctx.beginPath(); ctx.moveTo(W / 2, horizon); ctx.lineTo(W / 2 + i * W * .09, H); ctx.stroke();
+    }
+    for (let j = 1; j < 13; j++) {
+      const f = ((j / 13 + (t * 0.18) % 1) % 1);
+      const y = horizon + f * f * (H - horizon);
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+    for (let i = 0; i < 90; i++) {
+      const x = (i * 7919 + Math.floor(t * (80 + i % 30)) * 41) % W;
+      const y = (i * 3571 + Math.floor(t * (210 + i % 90)) * 97) % H;
+      ctx.strokeStyle = i % 3 ? 'rgba(90,225,255,.35)' : 'rgba(255,75,195,.32)';
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 3, y + 18 + (i % 21)); ctx.stroke();
+    }
+    if (t >= 20 && t < 21) ctx.fillStyle = '#000', ctx.fillRect(0, 0, W, H);
+    overlay.draw(t, st);
+    if (play) play.textContent = playing ? '❚❚ PAUSE' : '▶ PLAY';
+    if (scrub) scrub.value = String(Math.round(t * 1000));
+    if (readout) readout.textContent = `${String(Math.floor(t / 60)).padStart(2,'0')}:${String(Math.floor(t % 60)).padStart(2,'0')}.${String(Math.floor(t * 100) % 100).padStart(2,'0')} / 00:28.00`;
+    if (section) section.textContent = st.section || 'NOVA//2027';
+    requestAnimationFrame(render);
+  }
+  play?.addEventListener('click', async () => {
+    playing = !playing;
+    if (playing && score) { try { await score.play(); } catch {} }
+    if (!playing) score?.pause();
+  });
+  document.getElementById('restart')?.addEventListener('click', () => { t = 0; if (score) { score.currentTime = 0; if (playing) score.play().catch(() => {}); } });
+  document.getElementById('mute')?.addEventListener('click', (e) => { if (score) score.muted = !score.muted; e.currentTarget.textContent = score?.muted ? '🔇 MUTED' : '🔊 SOUND'; });
+  scrub?.addEventListener('input', () => { t = Number(scrub.value) / 1000; last = performance.now(); if (score) score.currentTime = t; });
+  const msg = document.createElement('div');
+  msg.className = 'fallback-note'; msg.textContent = message;
+  document.body.appendChild(msg);
+  loadingEl.style.display = 'none';
+  requestAnimationFrame(render);
+}
+
 async function main() {
+  if (!navigator.gpu) {
+    await runCanvasFallback('当前浏览器没有启用 WebGPU，已切换到兼容预览。');
+    return;
+  }
   if (!navigator.gpu) {
     throw new Error('WebGPU is not available in this browser. Use Chrome/Chromium 113+ with --enable-unsafe-webgpu on a secure origin (http://localhost).');
   }
   const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
-  if (!adapter) throw new Error('No WebGPU adapter available. On Linux run Chrome with --enable-features=Vulkan --use-angle=vulkan --ignore-gpu-blocklist.');
+  if (!adapter) {
+    await runCanvasFallback('浏览器未提供可用 GPU，已切换到兼容预览。');
+    return;
+  }
   const device = await adapter.requestDevice();
   const adapterInfo = adapter.info || {};
   if (adapterInfo.vendor === 'google' && /swiftshader/i.test(adapterInfo.architecture || adapterInfo.description || '')) {
